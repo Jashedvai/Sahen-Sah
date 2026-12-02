@@ -1,0 +1,1794 @@
+# MASTER DEVELOPMENT PROMPT
+# SAHEN SAH J.H. MEDICINE CENTER MANAGEMENT SYSTEM
+
+## 1. PROJECT ROLE
+
+Act as a senior Android engineer, software architect, database engineer, UI/UX designer, QA engineer, and application security specialist.
+
+Your responsibility is to inspect, improve, complete, test, and deliver a fully functional Android Medicine Center Management System named:
+
+**Sahen Sah J.H. Medicine Center**
+
+Do not create a simple demonstration application or a collection of disconnected UI screens.
+
+Build a complete business management application with real database operations, accurate financial calculations, reliable inventory management, proper transaction handling, and professional user experience.
+
+The application must be suitable for real-world medicine-center operations.
+
+## 2. PRIMARY OBJECTIVES
+
+The application must provide:
+
+1. Medicine management.
+2. Batch-based inventory management.
+3. Medicine purchase management.
+4. Sales and billing.
+5. Customer management.
+6. Supplier management.
+7. Stock tracking.
+8. Expiry management.
+9. FEFO inventory allocation.
+10. Payment management.
+11. Due management.
+12. Expense management.
+13. Profit and financial accounting.
+14. Sales analytics.
+15. Inventory analytics.
+16. Invoice generation.
+17. Medicine return management.
+18. Dashboard analytics.
+19. Reports and exports.
+20. User authentication.
+21. Role-based permissions.
+22. Audit logging.
+23. Database backup and restoration.
+24. Offline-first operation.
+
+Every feature must be connected to the actual application architecture and database.
+
+Do not implement buttons that do nothing, fake statistics, hardcoded transactions, or nonfunctional navigation.
+
+---
+
+# 3. TECHNOLOGY STACK
+
+Use the following technologies where compatible with the existing project.
+
+### Android development
+- Kotlin
+- Jetpack Compose
+- Material 3
+- Android Studio
+- MVVM architecture
+- Kotlin Coroutines
+- Kotlin Flow
+- Navigation Compose
+
+### Database
+- Room Database
+- SQLite
+- DAO architecture
+- Database migrations
+- Foreign key constraints
+- Database transactions
+
+### Charts
+- MPAndroidChart
+- LineChart
+- BarChart
+- PieChart
+
+If the existing project already uses a different compatible chart library, evaluate it before replacing dependencies.
+
+### Architecture
+- Repository pattern
+- Dependency injection using Hilt
+- StateFlow
+- ViewModel
+- Use cases for complex business operations
+- Kotlin serialization where appropriate
+
+### Testing
+- JUnit
+- MockK
+- Kotlin Coroutines Test
+- Room in-memory database tests
+- Compose UI testing
+- Android Lint
+
+Do not introduce unnecessary dependencies.
+
+Check dependency compatibility before implementation.
+
+---
+
+# 4. APPLICATION DESIGN AND UI/UX
+
+Create a professional, premium, clean, modern medicine-center management interface.
+
+The design must prioritize readability, usability, accessibility, and fast daily operations.
+
+### Design requirements
+
+- Material 3 design system.
+- Consistent typography.
+- Consistent spacing.
+- Professional color palette.
+- Rounded cards and buttons.
+- Clean data tables and lists.
+- Proper icons.
+- Smooth but lightweight animations.
+- Responsive layouts.
+- Light and dark themes.
+- Accessible contrast.
+- Proper touch-target sizes.
+- Clear loading states.
+- Empty states.
+- Error states.
+- Confirmation dialogs.
+
+Avoid excessive gradients, unnecessary animations, cluttered layouts, and oversized decorative components.
+
+### Main navigation
+
+Create the following navigation sections:
+
+1. Dashboard
+2. Sales
+3. Inventory
+4. Purchases
+5. Customers
+6. Suppliers
+7. Expenses
+8. Reports
+9. Settings
+
+Use bottom navigation or a navigation drawer depending on screen size.
+
+Provide a global search experience where appropriate.
+
+---
+
+# 5. DASHBOARD
+
+The Dashboard must be the central business monitoring screen.
+
+### KPI cards
+
+Display:
+
+- Today's Sales
+- Today's Profit
+- Monthly Sales
+- Monthly Profit
+- Total Medicines
+- Total Stock Value
+- Low Stock Medicines
+- Out-of-Stock Medicines
+- Expiring Soon Medicines
+- Expired Medicines
+- Outstanding Customer Dues
+- Outstanding Supplier Payments
+
+All values must come from actual database queries.
+
+### Dashboard charts
+
+Implement the following visualizations using MPAndroidChart.
+
+#### A. Sales Growth Chart
+
+Use a LineChart.
+
+Allow filtering by:
+
+- Today
+- Last 7 Days
+- Last 30 Days
+- Last 6 Months
+- Last 12 Months
+- Custom Date Range
+
+Display:
+- Revenue
+- Transaction count
+- Average sale value
+
+#### B. Profit Analysis Chart
+
+Show:
+- Gross Profit
+- Net Profit
+- Cost of Goods Sold
+- Operating Expenses
+
+#### C. Sales Distribution
+
+Use a PieChart or BarChart to display sales by medicine category.
+
+#### D. Inventory Status
+
+Display:
+- Available
+- Low Stock
+- Out of Stock
+- Expiring Soon
+- Expired
+
+Charts must update automatically when relevant database records change.
+
+Handle empty datasets gracefully.
+
+### Dashboard alerts
+
+Display notifications for:
+
+- Expired medicines.
+- Medicines expiring within 30 days.
+- Medicines expiring within 60 days.
+- Medicines expiring within 90 days.
+- Low-stock medicines.
+- Out-of-stock medicines.
+- Outstanding payments.
+- Pending backup reminders.
+
+---
+
+# 6. MEDICINE MANAGEMENT
+
+Create a complete Medicine Management module.
+
+### Medicine information
+
+Each medicine must support:
+
+- Medicine ID
+- Medicine Name
+- Generic Name
+- Brand Name
+- Category
+- Dosage Form
+- Strength
+- Unit of Measurement
+- Manufacturer
+- Description
+- Barcode (optional)
+- Purchase Price
+- Selling Price
+- Minimum Stock Level
+- Prescription Required
+- Available for Sale
+- Created Date
+- Updated Date
+- Active/Inactive Status
+
+### Medicine operations
+
+Implement:
+
+- Add Medicine
+- Edit Medicine
+- View Medicine Details
+- Search Medicine
+- Archive Medicine
+- Restore Medicine
+- View Batch History
+- View Sales History
+- View Purchase History
+
+Prevent duplicate records where applicable.
+
+Use proper validation.
+
+Do not permanently delete medicines that have historical transactions. Prefer soft deletion or archival.
+
+---
+
+# 7. BATCH MANAGEMENT
+
+A medicine can have multiple batches.
+
+Create a separate MedicineBatch database entity.
+
+Each batch must contain:
+
+- Batch ID
+- Medicine ID
+- Batch Number
+- Supplier ID
+- Manufacturing Date
+- Expiry Date
+- Purchase Price
+- Selling Price
+- Initial Quantity
+- Current Quantity
+- Received Date
+- Batch Status
+
+### Important rules
+
+1. Stock must be tracked per batch.
+2. Never merge different batch numbers.
+3. Sales must reference the exact batch used.
+4. Purchases must create or update the appropriate batch.
+5. Expired batches must not be sold.
+6. Damaged batches must not be sold.
+7. Inactive batches must not be sold.
+
+### FEFO implementation
+
+Implement First Expire, First Out.
+
+When selling a medicine:
+
+1. Find all eligible batches.
+2. Exclude expired batches.
+3. Exclude unavailable batches.
+4. Sort by nearest expiry date.
+5. Allocate the requested quantity.
+6. Split the sale across multiple batches if necessary.
+7. Record each batch allocation.
+
+Never silently allocate stock from an expired batch.
+
+---
+
+# 8. INVENTORY MANAGEMENT
+
+Create a complete InventoryScreen.
+
+### Search
+
+Search by:
+
+- Medicine Name
+- Generic Name
+- Brand
+- Batch Number
+- Barcode
+
+Implement debounced search with Room queries.
+
+### Filters
+
+- All
+- Available
+- Low Stock
+- Out of Stock
+- Expiring Soon
+- Expired
+- Not Available for Sale
+
+### Sorting
+
+- Name A-Z
+- Name Z-A
+- Lowest Stock
+- Highest Stock
+- Nearest Expiry
+- Latest Expiry
+- Lowest Price
+- Highest Price
+
+### Inventory information
+
+Display:
+
+- Medicine Name
+- Generic Name
+- Batch Number
+- Current Stock
+- Purchase Price
+- Selling Price
+- Expiry Date
+- Stock Status
+
+### Stock status rules
+
+Available:
+Quantity is above the configured minimum stock threshold.
+
+Low Stock:
+Quantity is greater than zero but at or below the minimum stock threshold.
+
+Out of Stock:
+Quantity equals zero.
+
+Expired:
+Expiry date is earlier than the current business date.
+
+Expiring Soon:
+Expiry date falls within the next configurable 90 days and is not already expired.
+
+Calculate expiry status at runtime instead of permanently storing an outdated status.
+
+---
+
+# 9. EXPIRY MANAGEMENT
+
+Create a dedicated Expiry Management section.
+
+Display:
+
+- Expired Medicines
+- Expiring Within 30 Days
+- Expiring Within 60 Days
+- Expiring Within 90 Days
+- Safe Stock
+
+### Safety rules
+
+- Block sales of expired medicine.
+- Block sales from batches marked damaged or recalled.
+- Prevent unavailable medicines from being sold.
+- Automatically flag expired batches.
+- Show expiry warnings in sales selection.
+- Allow configurable expiry notification thresholds.
+- Maintain expiry-related stock movement records.
+
+The Available for Sale toggle must never override an expiry or safety restriction.
+
+Do not automatically restock expired medicine.
+
+---
+
+# 10. LOW STOCK MANAGEMENT
+
+Implement automatic stock alerts.
+
+Each medicine must support a configurable minimum stock threshold.
+
+Example:
+
+Medicine: Napa 500mg
+Current Stock: 8
+Minimum Stock: 20
+
+Status: LOW STOCK
+
+Provide:
+
+- Low-stock list.
+- Out-of-stock list.
+- Reorder quantity.
+- Preferred supplier.
+- Last purchase price.
+- Last purchase date.
+
+Allow generating a purchase suggestion from low-stock medicines.
+
+Do not automatically purchase stock without user confirmation.
+
+---
+
+# 11. SALES MANAGEMENT
+
+Create a fully functional SalesScreen.
+
+### Medicine selection
+
+Implement searchable medicine autocomplete.
+
+Display:
+
+- Medicine Name
+- Strength
+- Dosage Form
+- Available Stock
+- Selling Price
+- Eligible Batch Information
+- Expiry Information
+
+Only show eligible medicines for normal sale.
+
+### Customer selection
+
+Implement searchable customer dropdown.
+
+Support:
+
+- Existing Customer
+- Walk-in Customer
+- Add New Customer
+
+### Shopping cart
+
+Allow:
+
+- Add medicine.
+- Remove medicine.
+- Increase quantity.
+- Decrease quantity.
+- Edit quantity.
+- Display unit price.
+- Display item subtotal.
+- Apply item discount.
+- Apply invoice discount.
+
+Calculate automatically:
+
+Subtotal = Sum of Item Amounts
+
+Grand Total = Subtotal - Discounts + Applicable Tax
+
+Use the configured tax rules. Do not invent a tax rate.
+
+### Quantity validation
+
+Reject:
+
+- Zero quantity.
+- Negative quantity.
+- Quantity exceeding eligible stock.
+- Invalid fractional quantities for medicines sold in indivisible units.
+
+Support fractional quantities only for explicitly configured measurable units.
+
+### Price validation
+
+- Prices cannot be negative.
+- Discounts cannot be negative.
+- Discounts cannot exceed the eligible amount.
+- Use explicit permissions for manual price overrides.
+- Store the actual transaction unit price.
+
+Do not universally prohibit selling below purchase cost. Require authorization and record the reason when loss-making sales are permitted.
+
+### Checkout
+
+Display:
+
+- Subtotal
+- Discount
+- Tax
+- Grand Total
+- Amount Paid
+- Remaining Due
+- Change Amount
+
+Support payment methods:
+
+- Cash
+- Card
+- bKash
+- Nagad
+- Rocket
+- Bank Transfer
+- Other Configured Methods
+
+Never hardcode payment-provider credentials.
+
+### Atomic sales transaction
+
+When completing a sale, perform the following inside one database transaction:
+
+1. Validate medicine availability.
+2. Validate batch expiry.
+3. Validate sale quantity.
+4. Allocate FEFO batches.
+5. Create Sale record.
+6. Create SaleItem records.
+7. Create batch allocation records.
+8. Reduce batch stock.
+9. Record stock movements.
+10. Create payment records.
+11. Update customer balance where applicable.
+12. Commit transaction.
+
+If any critical operation fails, roll back the entire transaction.
+
+Prevent duplicate checkout submissions.
+
+Use an idempotency mechanism for sale completion.
+
+---
+
+# 12. PURCHASE MANAGEMENT
+
+Create PurchaseScreen.
+
+### Purchase information
+
+- Purchase ID
+- Invoice Number
+- Supplier
+- Purchase Date
+- Payment Terms
+- Purchase Items
+- Subtotal
+- Discount
+- Total
+- Amount Paid
+- Remaining Due
+- Payment Status
+
+### Purchase workflow
+
+1. Select Supplier.
+2. Add Medicine.
+3. Select or create Batch.
+4. Enter Batch Number.
+5. Enter Manufacturing Date.
+6. Enter Expiry Date.
+7. Enter Quantity.
+8. Enter Purchase Price.
+9. Enter Selling Price.
+10. Review Purchase.
+11. Complete Purchase.
+12. Update Inventory.
+
+Stock increases only after a valid purchase is finalized.
+
+Support partial supplier payments.
+
+Prevent invalid dates and negative values.
+
+Maintain a complete purchase history.
+
+---
+
+# 13. SUPPLIER MANAGEMENT
+
+Create SupplierScreen.
+
+Fields:
+
+- Supplier ID
+- Company Name
+- Contact Person
+- Phone Number
+- Email
+- Address
+- License or registration details, where applicable
+- Payment Terms
+- Opening Balance
+- Current Outstanding Balance
+- Active Status
+
+Features:
+
+- Add Supplier
+- Edit Supplier
+- Search Supplier
+- Supplier Details
+- Purchase History
+- Payment History
+- Outstanding Balance
+- Supplier Statement
+
+Protect supplier financial records from unauthorized changes.
+
+---
+
+# 14. CUSTOMER MANAGEMENT
+
+Create CustomerScreen.
+
+Fields:
+
+- Customer ID
+- Customer Name
+- Phone Number
+- Address (optional)
+- Registration Date
+- Opening Balance
+- Outstanding Balance
+- Status
+
+Features:
+
+- Add Customer
+- Edit Customer
+- Search Customer
+- Purchase History
+- Payment History
+- Due History
+- Customer Statement
+
+Keep customer data minimal and private.
+
+Do not collect unnecessary personal or medical information.
+
+---
+
+# 15. PRESCRIPTION MANAGEMENT
+
+Add a Prescription Required setting to medicine records.
+
+For medicines requiring a prescription, implement an appropriate prescription verification workflow.
+
+Where legally required:
+
+- Record prescription/reference number.
+- Record prescription date.
+- Record prescriber information.
+- Associate relevant sale items with the prescription reference.
+- Enforce applicable authorization and dispensing rules.
+
+Do not treat a simple checkbox as sufficient legal compliance.
+
+Do not store prescription images or sensitive medical details unless genuinely necessary and adequately protected.
+
+---
+
+# 16. PAYMENT MANAGEMENT
+
+Create a dedicated Payment Management module.
+
+Support:
+
+- Customer payments.
+- Supplier payments.
+- Partial payments.
+- Full payments.
+- Payment history.
+- Payment references.
+- Payment dates.
+- Payment method.
+- Payment adjustments with authorization.
+
+### Payment calculations
+
+Remaining Due = Invoice Total - Total Valid Payments
+
+Change = Amount Received - Amount Payable
+
+Reject invalid overpayments where they are not applicable.
+
+Support refunds and payment reversals through traceable records rather than silently deleting financial transactions.
+
+---
+
+# 17. EXPENSE MANAGEMENT
+
+Create ExpenseScreen.
+
+Expense categories:
+
+- Rent
+- Electricity
+- Employee Salary
+- Transport
+- Maintenance
+- Internet
+- Packaging
+- Other
+
+Expense fields:
+
+- Expense ID
+- Category
+- Amount
+- Date
+- Description
+- Payment Method
+- Reference
+- Created By
+
+Features:
+
+- Add Expense
+- Edit Expense
+- View Expense
+- Search Expense
+- Filter by Category
+- Filter by Date
+- Export Expense Report
+
+Financial corrections must be auditable.
+
+---
+
+# 18. FINANCIAL ACCOUNTING
+
+Implement accurate financial calculations.
+
+### Gross Sales
+
+Total completed sales before discounts and refunds, according to the chosen reporting definition.
+
+### Net Revenue
+
+Gross sales - Discounts - Applicable refunds.
+
+### Cost of Goods Sold
+
+Use the actual allocated batch purchase cost for sold units.
+
+### Gross Profit
+
+Net Revenue - Cost of Goods Sold.
+
+### Net Profit
+
+Gross Profit - Operating Expenses.
+
+### Profit Margin
+
+(Net Profit / Net Revenue) × 100
+
+Handle zero revenue without division errors.
+
+### Important accounting rules
+
+- Never calculate historical profit using the current medicine purchase price.
+- Store purchase cost snapshots in sale-item batch allocations.
+- Account for discounts and refunds.
+- Separate revenue from cash received.
+- Separate outstanding customer dues from actual cash.
+- Separate supplier liabilities from operating expenses.
+- Avoid counting the same payment or transaction twice.
+
+Provide daily, weekly, monthly, and custom-period financial summaries.
+
+---
+
+# 19. INVOICE GENERATION
+
+Generate a professional sales receipt.
+
+Each invoice must include:
+
+- Sahen Sah J.H. Medicine Center
+- Center address and contact details
+- Invoice Number
+- Sale Date and Time
+- Customer Name
+- Medicine Name
+- Batch Number
+- Quantity
+- Unit Price
+- Discount
+- Item Total
+- Grand Total
+- Amount Paid
+- Remaining Due
+- Payment Method
+
+Features:
+
+- Preview Invoice
+- Generate PDF
+- Print Invoice
+- Share Invoice
+- View Previous Invoice
+
+Use unique invoice numbers.
+
+Do not modify completed invoice history silently.
+
+---
+
+# 20. SALES HISTORY
+
+Create SalesHistoryScreen.
+
+Search by:
+
+- Invoice Number
+- Customer Name
+- Medicine Name
+- Date
+
+Filters:
+
+- Today
+- Yesterday
+- Last 7 Days
+- This Month
+- Last Month
+- Custom Date Range
+
+Allow:
+
+- View Sale Details
+- View Invoice
+- Print
+- Share
+- Record Refund
+- View Payment History
+
+Cancelled and refunded transactions must remain traceable.
+
+---
+
+# 21. MEDICINE RETURN AND REFUND
+
+Create ReturnScreen.
+
+Workflow:
+
+1. Search Original Invoice.
+2. Select Sale Item.
+3. Enter Return Quantity.
+4. Select Return Reason.
+5. Verify Previous Returns.
+6. Calculate Refund.
+7. Select Refund Method.
+8. Confirm Return.
+
+Validate that total returned quantity never exceeds the original sold quantity.
+
+### Inventory rules
+
+Returned medicine must not automatically become saleable stock.
+
+Require inspection and authorized approval before restocking.
+
+If packaging, storage, tampering, or temperature conditions cannot be verified, mark it non-saleable.
+
+Record:
+
+- Return ID
+- Original Sale ID
+- Original Sale Item ID
+- Return Quantity
+- Refund Amount
+- Return Reason
+- Inspection Status
+- Restocking Decision
+- Authorized User
+
+---
+
+# 22. STOCK MOVEMENT HISTORY
+
+Create a complete stock ledger.
+
+Movement types:
+
+- PURCHASE
+- SALE
+- RETURN
+- ADJUSTMENT
+- EXPIRED
+- DAMAGED
+- RECALL
+- CORRECTION
+
+Every movement must contain:
+
+- Movement ID
+- Medicine ID
+- Batch ID
+- Movement Type
+- Quantity Change
+- Previous Quantity
+- New Quantity
+- Date and Time
+- Reference Transaction
+- Reason
+- User ID
+
+Do not permit unexplained stock changes.
+
+Use an immutable or append-only movement history with authorized correction entries.
+
+---
+
+# 23. REPORT MANAGEMENT
+
+Create ReportsScreen.
+
+### Sales Reports
+
+- Daily Sales
+- Weekly Sales
+- Monthly Sales
+- Annual Sales
+- Custom Date Range
+- Best-Selling Medicines
+- Sales by Category
+
+### Financial Reports
+
+- Revenue Report
+- Cost of Goods Sold
+- Gross Profit
+- Net Profit
+- Expense Report
+- Customer Due Report
+- Supplier Due Report
+
+### Inventory Reports
+
+- Current Stock
+- Stock Valuation
+- Low Stock
+- Out of Stock
+- Expired Stock
+- Expiring Soon
+- Batch History
+- Stock Movement
+
+### Purchase Reports
+
+- Purchase History
+- Supplier-wise Purchases
+- Purchase Payment History
+
+### Export formats
+
+- PDF
+- CSV
+
+Ensure reports are generated from database records, not hardcoded values.
+
+Use clear date ranges and reporting definitions.
+
+---
+
+# 24. NOTIFICATION SYSTEM
+
+Implement in-app notifications for:
+
+- Expired medicines.
+- Expiring medicines.
+- Low stock.
+- Out of stock.
+- Outstanding payments.
+- Failed backups.
+- Important system events.
+
+Allow users to mark notifications as read.
+
+Avoid repeatedly displaying the same alert unnecessarily.
+
+Optional Android notifications can use WorkManager for scheduled checks.
+
+---
+
+# 25. USER AUTHENTICATION AND ROLE MANAGEMENT
+
+Implement secure authentication.
+
+Roles:
+
+ADMIN
+MANAGER
+PHARMACIST / STAFF
+CASHIER
+
+### Permissions
+
+ADMIN:
+- Full system access.
+- User management.
+- Database management.
+- Financial reports.
+- Settings.
+- Authorized financial corrections.
+
+MANAGER:
+- Inventory management.
+- Sales management.
+- Purchase management.
+- Supplier management.
+- Reports.
+- Limited financial controls.
+
+PHARMACIST / STAFF:
+- Medicine lookup.
+- Authorized dispensing.
+- Inventory viewing.
+- Assigned operational tasks.
+
+CASHIER:
+- Sales.
+- Checkout.
+- Invoice generation.
+- Payment recording.
+- Limited customer access.
+
+Enforce permissions inside business logic and repository operations, not only by hiding UI buttons.
+
+Record sensitive actions.
+
+---
+
+# 26. APPLICATION SECURITY
+
+Implement defense in depth.
+
+### Authentication
+
+- Secure password hashing using a suitable modern password-hashing algorithm.
+- Never store plain-text passwords.
+- Secure session management.
+- Automatic session timeout.
+- PIN authentication only as an additional convenience mechanism.
+- Rate limiting for repeated authentication failures.
+
+### Data security
+
+- Use Android Keystore for encryption key management.
+- Encrypt sensitive exported data and backups.
+- Protect sensitive local data.
+- Avoid exposing database contents through unrestricted file access.
+- Do not hardcode API keys or secrets.
+- Use HTTPS for future network communications.
+- Validate all input.
+- Use parameterized database queries.
+- Protect against SQL injection.
+- Protect against insecure file handling.
+- Use least-privilege Android permissions.
+
+### Authorization
+
+- Enforce role permissions in the business layer.
+- Require confirmation for destructive actions.
+- Require elevated authorization for sensitive financial operations.
+- Record privileged actions.
+
+### Logging
+
+Never log:
+
+- Passwords.
+- Authentication tokens.
+- Sensitive customer information.
+- Payment credentials.
+
+Do not claim the application is impossible to hack. Implement and test realistic security controls.
+
+---
+
+# 27. AUDIT LOG
+
+Create AuditLog entity.
+
+Track:
+
+- User Login
+- User Logout
+- Medicine Created
+- Medicine Updated
+- Price Changed
+- Stock Adjusted
+- Purchase Created
+- Sale Completed
+- Sale Cancelled
+- Refund Processed
+- Expense Created
+- Payment Updated
+- User Permission Changed
+- Backup Created
+- Backup Restored
+- Settings Changed
+
+Each record must contain:
+
+- Audit ID
+- User ID
+- Action
+- Entity Type
+- Entity ID
+- Timestamp
+- Before/After summary where appropriate
+- Reason where required
+
+Audit records must not be silently editable or deletable through normal application operations.
+
+---
+
+# 28. DATABASE ARCHITECTURE
+
+Use normalized Room entities with appropriate relationships.
+
+Required entities:
+
+1. MedicineEntity
+2. MedicineBatchEntity
+3. CustomerEntity
+4. SupplierEntity
+5. SaleEntity
+6. SaleItemEntity
+7. SaleBatchAllocationEntity
+8. PurchaseEntity
+9. PurchaseItemEntity
+10. PaymentEntity
+11. ExpenseEntity
+12. StockMovementEntity
+13. UserEntity
+14. AuditLogEntity
+15. NotificationEntity
+16. ReturnEntity
+17. ReturnItemEntity
+18. PrescriptionReferenceEntity, where applicable
+19. AppSettingsEntity
+
+### Database requirements
+
+- Primary keys.
+- Foreign keys.
+- Appropriate indexes.
+- Unique constraints.
+- Proper deletion policies.
+- Database migrations.
+- Transaction support.
+- Referential integrity.
+
+Use integer minor currency units or an appropriate fixed-precision representation for financial values. Do not use floating-point arithmetic for monetary calculations.
+
+Use appropriate date representations.
+
+Store actual dates and timestamps, not preformatted display strings.
+
+Use the Bangladesh currency format in the interface:
+
+৳ 1,250.00
+
+Use Asia/Dhaka for business reporting and date boundaries.
+
+---
+
+# 29. APPLICATION ARCHITECTURE
+
+Use the following architecture:
+
+Presentation Layer:
+- Compose Screens
+- UI Components
+- ViewModels
+- UI State
+
+Domain Layer:
+- Business Models
+- Use Cases
+- Validators
+- Business Rules
+
+Data Layer:
+- Repositories
+- Room Database
+- DAOs
+- Data Mappers
+- Backup Services
+
+Suggested ViewModels:
+
+- DashboardViewModel
+- SalesViewModel
+- InventoryViewModel
+- MedicineViewModel
+- PurchaseViewModel
+- CustomerViewModel
+- SupplierViewModel
+- ExpenseViewModel
+- ReportsViewModel
+- PaymentViewModel
+- AuthViewModel
+- SettingsViewModel
+
+Keep business logic outside UI composables.
+
+Do not create one oversized MainViewModel.
+
+Use dependency injection consistently.
+
+---
+
+# 30. BACKUP AND RESTORE
+
+Create a Backup and Restore section in Settings.
+
+### Backup
+
+Support:
+
+- Manual Backup.
+- Scheduled Backup.
+- Export Database.
+- Encrypted Backup.
+- Backup Date and Time.
+- Backup Verification.
+
+Include all required business data and relationships.
+
+### Restore
+
+Before restoration:
+
+1. Validate backup format.
+2. Verify integrity.
+3. Verify application/database compatibility.
+4. Create a safety backup of current data.
+5. Request user confirmation.
+6. Restore transactionally where possible.
+7. Validate database integrity.
+8. Record restoration in audit logs.
+
+Never silently overwrite current data.
+
+A backup must be tested by performing a restoration test.
+
+---
+
+# 31. OFFLINE-FIRST OPERATION
+
+The application must work without an internet connection.
+
+All core functions must remain available offline:
+
+- Sales
+- Inventory
+- Medicine management
+- Purchases
+- Customer management
+- Supplier management
+- Expenses
+- Reports
+- Local authentication
+- Backup and restore
+
+Do not require cloud services for normal daily operations.
+
+If cloud synchronization is added in the future, design it as an optional extension with conflict resolution and secure authentication.
+
+Do not pretend synchronization is implemented if it is not.
+
+---
+
+# 32. PERFORMANCE OPTIMIZATION
+
+Optimize for low- and mid-range Android devices.
+
+Implement:
+
+- Room Flow queries.
+- Pagination for large datasets.
+- Debounced search.
+- Background processing.
+- Efficient Compose recomposition.
+- LazyColumn and LazyGrid.
+- Proper state management.
+- Database indexes.
+- Optimized image loading.
+- Lifecycle-aware collection.
+- Efficient chart rendering.
+
+Avoid:
+
+- Main-thread database operations.
+- Unnecessary recompositions.
+- Memory leaks.
+- Blocking operations.
+- Excessive background workers.
+- Loading the entire database into memory.
+
+---
+
+# 33. ERROR HANDLING
+
+Implement centralized error handling.
+
+Handle:
+
+- Database failures.
+- Invalid input.
+- Insufficient stock.
+- Expired batches.
+- Duplicate invoices.
+- Invalid payments.
+- Backup failures.
+- Restore failures.
+- Permission failures.
+- Unexpected application exceptions.
+
+Display meaningful user-friendly messages.
+
+Do not expose stack traces or sensitive technical details to users.
+
+Use structured diagnostic logging without exposing private data.
+
+---
+
+# 34. AUTOMATED TESTING
+
+Create comprehensive unit, integration, and UI tests.
+
+### A. Stock Reduction Tests
+
+Test 1:
+
+Initial stock = 10
+Sale quantity = 4
+Expected stock = 6
+
+Test 2:
+
+Initial stock = 10
+Sale quantity = 11
+Expected = Sale rejected
+Expected stock = 10
+
+Test 3:
+
+Initial stock = 10
+Sale quantity = 10
+Expected stock = 0
+
+### B. Expiry Tests
+
+Test:
+- Expiry yesterday.
+- Expiry today.
+- Expiry within 30 days.
+- Expiry within 60 days.
+- Expiry within 90 days.
+- Expiry beyond 90 days.
+
+Verify correct business-date handling.
+
+### C. FEFO Tests
+
+Create multiple eligible batches with different expiry dates.
+
+Verify that the nearest-expiry batch is consumed first.
+
+Verify that expired batches are never selected.
+
+### D. Purchase Tests
+
+Verify:
+
+- Purchase creation.
+- Batch creation.
+- Stock addition.
+- Supplier association.
+- Purchase payment.
+- Transaction rollback.
+
+### E. Sales Tests
+
+Verify:
+
+- Medicine selection.
+- Customer selection.
+- Cart calculations.
+- Discounts.
+- Payments.
+- Due calculations.
+- Batch allocation.
+- Stock reduction.
+- Invoice generation.
+
+### F. Financial Tests
+
+Verify:
+
+- Revenue.
+- Cost of Goods Sold.
+- Gross Profit.
+- Net Profit.
+- Profit Margin.
+- Refund calculations.
+- Expense calculations.
+
+### G. Security Tests
+
+Verify:
+
+- Unauthorized access is blocked.
+- Invalid sessions are rejected.
+- Role permissions are enforced.
+- Sensitive actions are audited.
+- Invalid inputs are rejected.
+
+### H. Database Tests
+
+Verify:
+
+- Foreign key constraints.
+- Unique invoice numbers.
+- Database migrations.
+- Atomic transactions.
+- Referential integrity.
+- Backup and restoration.
+
+### I. UI Tests
+
+Verify:
+
+- Navigation.
+- Dropdowns.
+- Search.
+- Filters.
+- Cart.
+- Checkout.
+- Dashboard.
+- Charts.
+- Forms.
+- Dialogs.
+- Error states.
+
+---
+
+# 35. MANUAL VERIFICATION
+
+Before declaring the project complete, manually verify the following workflows.
+
+### Workflow 1: Medicine Registration
+
+Add a new medicine with multiple batches.
+
+Verify correct information and inventory display.
+
+### Workflow 2: Purchase
+
+Create a supplier purchase.
+
+Verify stock increases correctly.
+
+### Workflow 3: Sale
+
+Select a customer and medicine.
+
+Add medicine to cart.
+
+Complete payment.
+
+Verify invoice and stock reduction.
+
+### Workflow 4: Insufficient Stock
+
+Attempt to sell more than available stock.
+
+Verify that the sale is rejected.
+
+### Workflow 5: Expired Medicine
+
+Attempt to sell expired stock.
+
+Verify that the operation is blocked.
+
+### Workflow 6: FEFO
+
+Sell medicine with multiple eligible batches.
+
+Verify correct batch allocation.
+
+### Workflow 7: Refund
+
+Return medicine from an existing invoice.
+
+Verify refund calculation and stock safety rules.
+
+### Workflow 8: Expenses
+
+Add an expense.
+
+Verify net profit changes correctly.
+
+### Workflow 9: Reports
+
+Generate reports for different date ranges.
+
+Verify calculations against actual database records.
+
+### Workflow 10: Backup
+
+Create a backup.
+
+Restore it into a test environment.
+
+Verify all important records and relationships.
+
+---
+
+# 36. BUILD AND DEPLOYMENT
+
+Build the application using Gradle.
+
+Execute:
+
+./gradlew clean
+./gradlew test
+./gradlew lint
+./gradlew assembleDebug
+
+If applicable, also run:
+
+./gradlew testDebugUnitTest
+./gradlew assembleRelease
+
+Resolve all compilation errors, failing tests, lint issues, and dependency conflicts.
+
+Inspect the generated APK.
+
+Verify:
+
+- Application launches.
+- Database initializes.
+- Navigation works.
+- Sales work.
+- Purchases work.
+- Stock calculations are correct.
+- Charts display real data.
+- Reports work.
+- Backup works.
+- No critical runtime crashes occur.
+
+Do not claim a successful build unless the build command actually succeeds.
+
+---
+
+# 37. IMPLEMENTATION RULES
+
+Follow these rules throughout development.
+
+1. First inspect the complete existing project.
+2. Identify the current architecture and technology stack.
+3. Inspect all source files.
+4. Identify existing bugs.
+5. Check database schemas.
+6. Check Gradle dependencies.
+7. Preserve working features.
+8. Avoid unnecessary rewrites.
+9. Create a detailed implementation checklist.
+10. Implement features in dependency order.
+11. Write reusable components.
+12. Keep business logic testable.
+13. Use database transactions for financial and stock operations.
+14. Validate every user input.
+15. Test every critical business operation.
+16. Fix bugs before moving to the next stage.
+17. Never replace real functionality with mock data.
+18. Never leave TODO implementations for required features.
+19. Never silently discard existing data.
+20. Verify the final build.
+
+When an existing implementation conflicts with this specification, inspect its dependencies and data implications before modifying it.
+
+If an essential requirement is ambiguous, document the assumption and choose a safe, maintainable default rather than inventing business rules.
+
+---
+
+# 38. IMPLEMENTATION PHASES
+
+Complete the project in the following order.
+
+PHASE 1 — FOUNDATION
+- Project inspection.
+- Architecture cleanup.
+- Database entities.
+- Database relationships.
+- Repository architecture.
+- ViewModels.
+- Validation.
+- Database migrations.
+
+PHASE 2 — CORE INVENTORY
+- Medicine management.
+- Batch management.
+- Inventory search.
+- Inventory filters.
+- Stock tracking.
+- Expiry management.
+- FEFO.
+
+PHASE 3 — BUSINESS OPERATIONS
+- Supplier management.
+- Customer management.
+- Purchase management.
+- Sales management.
+- Shopping cart.
+- Checkout.
+- Invoice generation.
+
+PHASE 4 — FINANCIAL MANAGEMENT
+- Payment management.
+- Customer dues.
+- Supplier dues.
+- Expense management.
+- Refunds.
+- Profit calculations.
+
+PHASE 5 — ANALYTICS
+- Dashboard.
+- MPAndroidChart.
+- Sales growth.
+- Profit analysis.
+- Inventory analytics.
+- Business alerts.
+
+PHASE 6 — MANAGEMENT AND SECURITY
+- Authentication.
+- User roles.
+- Permissions.
+- Audit logs.
+- Notifications.
+- Backup and restore.
+
+PHASE 7 — FINAL QUALITY ASSURANCE
+- Unit tests.
+- Integration tests.
+- UI tests.
+- Security checks.
+- Performance optimization.
+- Database migration testing.
+- Build verification.
+- APK testing.
+
+---
+
+# 39. FINAL ACCEPTANCE CRITERIA
+
+The project is considered complete only when:
+
+- All required screens are implemented.
+- All navigation works.
+- All forms validate input.
+- Sales and purchases work correctly.
+- Batch-based inventory works.
+- FEFO works.
+- Expired medicines cannot be sold.
+- Stock cannot become negative through normal operations.
+- Sales and stock updates are atomic.
+- Payments and dues are accurate.
+- Historical purchase costs are preserved.
+- Profit calculations are correct.
+- Refunds are traceable.
+- Charts use actual database data.
+- Reports use actual database data.
+- User permissions work.
+- Audit logging works.
+- Backup and restoration work.
+- Offline functionality works.
+- Database migrations preserve existing data.
+- Automated tests pass.
+- The application builds successfully.
+- No known critical bugs remain.
+
+---
+
+# 40. FINAL DELIVERABLES
+
+Provide:
+
+1. Complete Android Studio project.
+2. All Kotlin source files.
+3. All Jetpack Compose screens.
+4. Database entities and DAOs.
+5. Repository implementations.
+6. ViewModels.
+7. Business logic and validators.
+8. Chart integration.
+9. Authentication and authorization.
+10. Backup and restore implementation.
+11. Unit and UI tests.
+12. Updated Gradle configuration.
+13. Android permissions configuration.
+14. Database migration files.
+15. README documentation.
+16. Installation instructions.
+17. Testing instructions.
+18. Final debug APK.
+19. Release APK or AAB if signing credentials are properly configured.
+20. Final implementation and bug-fix report.
+
+For the final report, include:
+
+- Features completed.
+- Features not implemented.
+- Bugs discovered.
+- Bugs fixed.
+- Tests executed.
+- Test results.
+- Build results.
+- APK output location.
+- Remaining limitations.
+
+## FINAL INSTRUCTION
+
+Build Sahen Sah J.H. Medicine Center as a complete, dependable, maintainable medicine-center management application.
+
+Prioritize data accuracy, medicine safety, financial correctness, security, usability, and performance over unnecessary visual effects.
+
+Do not stop after creating the UI.
+
+Do not stop after creating the database.
+
+Do not stop after the first successful build.
+
+Implement, integrate, test, debug, and verify the complete application before declaring the work finished.

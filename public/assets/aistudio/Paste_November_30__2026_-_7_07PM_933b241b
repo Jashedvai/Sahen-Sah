@@ -1,0 +1,608 @@
+J.H. MEDICINE — QUICK NOTES
+Complete Auto-Saving Notepad with WhatsApp & Email Sharing
+Act as a senior Android developer, Kotlin engineer, and UI/UX designer.
+Implement a complete, lightweight, reliable Quick Notes / Notepad feature inside my existing J.H. Medicine — Horinadighi Branch Android application.
+First inspect the existing project structure, Android architecture, dashboard, database, dependencies, and design system. Integrate the feature into the existing application without unnecessarily rebuilding or modifying unrelated features.
+The objective is to create a simple personal notepad that automatically saves everything I write and allows me to share notes through WhatsApp, Gmail, email, and other compatible Android applications.
+1. Main Purpose
+I need a simple digital notepad where I can write anything.
+Examples:
+Items I need to remember.
+Things I need to arrange.
+To-do lists.
+Extra instructions.
+Personal reminders.
+Lists of items to give someone.
+Any other text I want to write and share.
+This is strictly a lightweight notepad.
+Do not turn it into:
+A medicine management system.
+A customer database.
+An inventory system.
+A financial register.
+A complicated task manager.
+No title should be required. I should be able to open a note and immediately start writing.
+2. Dashboard Integration
+Add a compact Quick Notes card to the existing Overview/Dashboard.
+Requirements:
+Follow the existing J.H. Medicine design.
+Use a clean, rounded card.
+Include a small plus (+) icon to create a new note.
+Display recently edited notes.
+Show a short preview of each note.
+Show the last-modified date where appropriate.
+Allow me to open an existing note.
+Include a suitable empty state when no notes exist.
+Do not add:
+A Floating Action Button.
+A new bottom navigation tab.
+Unnecessary dashboard sections.
+Keep the dashboard clean and responsive.
+3. Simple Note Editor
+When I tap the plus icon, open a modern, rounded note editor or bottom sheet.
+The editor must contain:
+A large multiline text input area.
+A clearly visible Share option.
+A simple Copy option.
+A Delete option when editing an existing saved note.
+Requirements:
+No title required.
+Support multiline text.
+Preserve line breaks and complete text.
+Support both short and long notes.
+Allow editing existing notes.
+Restore the exact content when reopening a note.
+Automatically record creation and modification timestamps.
+Use the device's local date and time.
+IMPORTANT: Do not require a Save button. The note must save automatically.
+Do not add unnecessary formatting tools, categories, tags, priorities, or complicated controls.
+4. Automatic Saving — Highest Priority
+Implement reliable automatic local saving.
+The user must never need to press Save to preserve written content.
+4.1 Save while typing
+Automatically persist note content as the user types.
+Use a short debounce interval of approximately 400–700 milliseconds.
+Save the latest content whenever the user pauses typing.
+Update the last-modified timestamp.
+Preserve all line breaks and text.
+Ensure that saving happens locally without an internet connection.
+4.2 Save when leaving the editor
+Persist the latest text when:
+The user presses Android Back.
+The user navigates to another screen.
+The user closes the editor.
+The application enters the background.
+The application is interrupted or closed.
+Do not rely only on lifecycle callbacks. Continuously save while typing so most recent content is already persisted before the app closes.
+4.3 Automatic draft creation
+When the user opens a new note and starts typing:
+Generate a unique local note ID.
+Automatically create a draft.
+Persist its content.
+Display it in Quick Notes.
+Restore it when reopened.
+Never create duplicate drafts when reopening the same note.
+Opening the editor without typing must not create an unnecessary permanent empty note.
+4.4 Empty draft handling
+If a new draft is still empty, do not display it as a saved note.
+If the user deletes all text from a newly created draft, safely remove that empty draft after the editor is closed.
+Never automatically delete an existing saved note just because the editor temporarily becomes empty.
+Explicit deletion must always be separate from automatic saving.
+4.5 Reliability and race-condition prevention
+Ensure older asynchronous database writes cannot overwrite newer text.
+Use appropriate coroutine cancellation, sequencing, or revision tracking.
+Ensure navigation does not discard pending writes.
+Do not block the main thread.
+Use lifecycle-aware persistence.
+Avoid duplicate saves and duplicate draft creation.
+4.6 Important Android limitation
+Android cannot guarantee recovery of characters that have not yet been persisted if the operating system kills the process instantly.
+Minimize this risk through continuous debounced saving, immediate persistence at important lifecycle transitions, and reliable recovery of the last successfully persisted version.
+Do not falsely claim that lifecycle callbacks alone guarantee zero data loss.
+5. Native Sharing — WhatsApp, Gmail and Email
+Sharing is one of the most important features.
+Every saved note must have a clearly accessible Share option.
+When I tap Share:
+Persist the latest editor content first.
+Open Android's native Sharesheet.
+Share the complete note text.
+Preserve line breaks.
+Use Android ACTION_SEND.
+Set the MIME type to text/plain.
+Put the note content in Intent.EXTRA_TEXT.
+Allow the user to select an installed compatible application.
+Supported destinations should include, when installed and compatible:
+WhatsApp.
+Gmail.
+Other email applications.
+Bluetooth.
+Other Android applications that accept plain text.
+Requirements:
+Do not build custom WhatsApp integration.
+Do not require WhatsApp or Gmail API keys.
+Do not require separate accounts inside J.H. Medicine.
+Do not automatically send messages.
+Let me review the note in the selected application before sending.
+Do not assume that a specific sharing application is installed.
+Handle the absence of compatible sharing applications gracefully.
+Use Android's standard Sharesheet, preferably Intent.createChooser().
+6. Copy to Clipboard
+Provide a Copy option for each note.
+Requirements:
+Copy the entire note.
+Preserve line breaks.
+Use Android's ClipboardManager.
+Show a small confirmation message after copying.
+Do not copy only the visible preview.
+7. Simple Note Management
+For each saved note, support:
+Open.
+Edit.
+Share.
+Copy.
+Delete.
+Delete
+Show a confirmation dialog.
+Delete only after explicit confirmation.
+Never delete a note simply because the user exits the editor.
+Optional completion feature
+A simple checkbox or tick icon may be included if it fits the existing design.
+If implemented:
+Allow marking a note completed.
+Apply subtle strike-through styling.
+Allow restoring it to incomplete.
+Do not introduce complicated task-management workflows.
+Do not add reminders, deadlines, priorities, categories, or tags.
+8. Local Storage and Database
+Use the simplest reliable storage solution compatible with the existing project.
+If Room is already used, reuse it.
+Otherwise, select a lightweight local persistence solution suitable for this feature.
+Do not introduce a large new database system just for notes.
+Persist notes locally.
+Support offline operation.
+Preserve notes across application restarts and device restarts.
+Use safe database migrations if required.
+Never overwrite existing application data.
+Suggested note fields:
+id
+content
+createdAt
+updatedAt
+isCompleted (only if completion is implemented)
+Use unique IDs and reliable update operations.
+Do not insert demo notes, sample records, or fake data.
+All notes must originate from my own input.
+9. Privacy and Financial Separation
+Keep the notepad independent of the rest of the financial system.
+Strict requirements:
+Do not create customer records from note text.
+Do not create medicine-cost records from note text.
+Do not create payment records.
+Do not modify outstanding balances.
+Do not affect financial reports.
+Do not connect note deletion to customer deletion.
+Do not upload note content to external servers.
+Do not send notes to third-party AI services.
+Do not expose note contents in application logs.
+Sharing is permitted only after I explicitly tap Share and select a destination.
+Preserve the application's existing authentication and security architecture.
+10. Premium UI and Design
+Follow the existing J.H. Medicine Apple-inspired premium design.
+Requirements:
+Minimal interface.
+Rounded note cards.
+Clean typography.
+Comfortable writing space.
+Clearly visible Share option.
+Rounded editor surfaces.
+Light and dark themes.
+Smooth, lightweight animations.
+Proper keyboard resizing and handling.
+Responsive layout.
+Avoid:
+Excessive gradients.
+Heavy blur.
+Excessive shadows.
+Unnecessary animations.
+Cluttered controls.
+Unnecessary navigation.
+The feature should feel like a lightweight modern notes application.
+11. Performance and Accessibility
+Optimize for Android devices with 2GB, 3GB, 4GB, 6GB, and 8GB RAM.
+Requirements:
+Keep memory usage low.
+Use asynchronous storage operations.
+Avoid main-thread database operations.
+Use lifecycle-aware state management.
+Prevent memory leaks.
+Avoid unnecessary background services.
+Support Android font scaling.
+Support screen readers.
+Add accessible labels to icon-only buttons.
+Maintain appropriate touch targets.
+Prevent duplicate note creation.
+Handle rapid typing and navigation correctly.
+12. Testing and Bug Fixing
+Implement and test all of the following:
+Note creation and editing
+Open a new note.
+Type a short note.
+Type a long multiline note.
+Verify automatic saving while typing.
+Edit an existing note.
+Leave the editor without pressing Save.
+Reopen the note and verify the latest content.
+Delete all text from a new draft and verify empty-draft handling.
+Recovery
+Navigate to another screen while typing.
+Press Android Back immediately after typing.
+Put the application in the background.
+Close and reopen the application.
+Force-stop the application after typing and verify the last successfully persisted content.
+Reopen an unfinished draft.
+Verify that no duplicate notes are created.
+Verify that older asynchronous writes never overwrite newer text.
+Sharing
+Share a note through Android's native Sharesheet.
+Verify WhatsApp appears when installed and compatible.
+Verify Gmail or another compatible email application can receive the note.
+Verify the complete text and line breaks are preserved.
+Share immediately after editing and verify the latest text is shared.
+Handle the absence of compatible sharing applications.
+Other functions
+Copy the entire note.
+Delete a note after confirmation.
+Mark a note complete and restore it if this feature is implemented.
+Restart the application and verify persistence.
+Test offline operation.
+Test light and dark themes.
+Test low-memory conditions.
+Confirm no customer, medicine-cost, payment, or financial data is changed.
+Fix all reproducible bugs before final delivery.
+13. Implementation Rules
+Before coding:
+Inspect the complete existing project.
+Identify its existing architecture and dependencies.
+Identify the current dashboard implementation.
+Identify the existing database and migration strategy.
+Reuse existing components and design patterns.
+Avoid unnecessary dependencies.
+Do not modify unrelated application functionality.
+During implementation:
+Write production-quality Kotlin code.
+Follow existing project conventions.
+Use appropriate ViewModel and repository patterns if already used.
+Use Kotlin coroutines and Flow where appropriate.
+Handle errors properly.
+Avoid placeholder implementations.
+Do not silently ignore failed writes.
+Ensure the latest persisted content is recoverable.
+After implementation:
+Build the project.
+Run relevant tests.
+Fix compilation errors.
+Fix runtime issues.
+Verify database migrations.
+Verify sharing on a real Android device or emulator where possible.
+14. Final Delivery
+Provide:
+Complete working Quick Notes feature.
+Updated dashboard card.
+Note editor.
+Automatic saving implementation.
+Draft recovery.
+Local persistence.
+Native Android Sharesheet integration.
+WhatsApp and email sharing support through compatible installed apps.
+Copy-to-clipboard functionality.
+Delete confirmation.
+Optional completion checkbox.
+Database migration if necessary.
+Automated tests and actual test results.
+List of files created or modified.
+Do not leave placeholder buttons, incomplete functionality, fake test results, or unfinished code.
+FINAL REQUIREMENT
+Build a simple, lightweight, premium notepad inside J.H. Medicine.
+I should be able to:
+Open Quick Notes.
+Start writing immediately.
+Leave the editor whenever I want.
+Have my writing automatically saved.
+Return later and find my complete note.
+Edit the note whenever I want.
+Share it directly through WhatsApp, Gmail, or another compatible application.
+Copy or delete it when needed.
+There must be no Save button requirement. Writing automatically saves. No complicated database, no unnecessary features, no fake data, and absolutely no interference with the existing customer or financial system.# J.H. MEDICINE — QUICK NOTES
+Complete Auto-Saving Notepad with WhatsApp & Email Sharing
+Act as a senior Android developer, Kotlin engineer, and UI/UX designer.
+Implement a complete, lightweight, reliable Quick Notes / Notepad feature inside my existing J.H. Medicine — Horinadighi Branch Android application.
+First inspect the existing project structure, Android architecture, dashboard, database, dependencies, and design system. Integrate the feature into the existing application without unnecessarily rebuilding or modifying unrelated features.
+The objective is to create a simple personal notepad that automatically saves everything I write and allows me to share notes through WhatsApp, Gmail, email, and other compatible Android applications.
+1. Main Purpose
+I need a simple digital notepad where I can write anything.
+Examples:
+Items I need to remember.
+Things I need to arrange.
+To-do lists.
+Extra instructions.
+Personal reminders.
+Lists of items to give someone.
+Any other text I want to write and share.
+This is strictly a lightweight notepad.
+Do not turn it into a medicine management system, customer database, inventory system, financial register, or complicated task manager.
+No title should be required. I should be able to open a note and immediately start writing.
+2. Dashboard Integration
+Add a compact Quick Notes card to the existing Overview/Dashboard.
+Requirements:
+Follow the existing J.H. Medicine design.
+Use a clean, rounded card.
+Include a small plus (+) icon to create a new note.
+Display recently edited notes.
+Show a short preview of each note.
+Show the last-modified date where appropriate.
+Allow me to open an existing note.
+Include a suitable empty state when no notes exist.
+Do not add:
+A Floating Action Button.
+A new bottom navigation tab.
+Unnecessary dashboard sections.
+3. Simple Note Editor — No Save or Cancel Buttons
+When I tap the plus icon, open a modern, rounded note editor or bottom sheet.
+The editor must contain:
+A large multiline text input area.
+A clearly visible Share option.
+A simple Copy option.
+A Delete option when editing an existing saved note.
+STRICT REQUIREMENT: Do not display Save or Cancel buttons anywhere in the note editor.
+The note editor must work like a modern auto-saving notepad.
+Requirements:
+No title required.
+Support multiline text.
+Preserve line breaks and complete text.
+Support short and long notes.
+Allow editing existing notes.
+Automatically record creation and modification timestamps.
+Use the device's local date and time.
+Save changes automatically without requiring user confirmation.
+The Android Back button or closing the editor must simply leave the editor. It must never discard written content.
+4. Automatic Saving — Highest Priority
+Implement reliable automatic local saving.
+The user must never need to press Save to preserve written content.
+4.1 Save while typing
+Automatically persist note content as the user types.
+Use a short debounce interval of approximately 400–700 milliseconds.
+Save the latest content whenever the user pauses typing.
+Update the last-modified timestamp.
+Preserve all line breaks and text.
+Save locally without requiring an internet connection.
+4.2 Save when leaving the editor
+Persist the latest text when:
+The user presses Android Back.
+The user navigates to another screen.
+The user closes the editor.
+The application enters the background.
+The application is interrupted or closed.
+Do not rely only on lifecycle callbacks. Continuously save while typing so most recent content is already persisted before the app closes.
+Leaving the editor is not cancellation. All written content must be retained.
+4.3 Automatic draft creation
+When the user opens a new note and starts typing:
+Generate a unique local note ID.
+Automatically create a draft.
+Persist its content.
+Display it in Quick Notes.
+Restore it when reopened.
+Never create duplicate drafts when reopening the same note.
+Opening the editor without typing must not create an unnecessary permanent empty note.
+4.4 Empty draft handling
+If a new draft is still empty, do not display it as a saved note.
+If the user deletes all text from a newly created draft, safely remove that empty draft after the editor is closed.
+Never automatically delete an existing saved note just because the editor temporarily becomes empty.
+Empty text must not trigger deletion of an existing note.
+4.5 Explicit deletion
+Deletion is a separate action from leaving the editor.
+Provide a Delete option for existing notes.
+Show a confirmation dialog before deletion.
+Delete only after explicit confirmation.
+Never delete notes automatically when the editor closes.
+Never treat Back navigation as deletion.
+4.6 Reliability and race-condition prevention
+Ensure older asynchronous database writes cannot overwrite newer text.
+Use appropriate coroutine cancellation, sequencing, or revision tracking.
+Ensure navigation does not discard pending writes.
+Do not block the main thread.
+Use lifecycle-aware persistence.
+Avoid duplicate saves and duplicate draft creation.
+4.7 Important Android limitation
+Android cannot guarantee recovery of characters that have not yet been persisted if the operating system kills the process instantly.
+Minimize this risk through continuous debounced saving, immediate persistence at important lifecycle transitions, and reliable recovery of the last successfully persisted version.
+Do not falsely claim that lifecycle callbacks alone guarantee zero data loss.
+5. Native Sharing — WhatsApp, Gmail and Email
+Every saved note must have a clearly accessible Share option.
+When I tap Share:
+Persist the latest editor content first.
+Open Android's native Sharesheet.
+Share the complete note text.
+Preserve line breaks.
+Use Android ACTION_SEND.
+Set the MIME type to text/plain.
+Put the note content in Intent.EXTRA_TEXT.
+Allow the user to select an installed compatible application.
+Supported destinations should include, when installed and compatible:
+WhatsApp.
+Gmail.
+Other email applications.
+Bluetooth.
+Other Android applications that accept plain text.
+Requirements:
+Do not build custom WhatsApp integration.
+Do not require WhatsApp or Gmail API keys.
+Do not require separate accounts inside J.H. Medicine.
+Do not automatically send messages.
+Let me review the note in the selected application before sending.
+Handle the absence of compatible sharing applications gracefully.
+Use Android's standard Sharesheet, preferably Intent.createChooser().
+6. Copy to Clipboard
+Provide a Copy option for each note.
+Requirements:
+Copy the entire note.
+Preserve line breaks.
+Use Android's ClipboardManager.
+Show a small confirmation message after copying.
+Do not copy only the visible preview.
+7. Simple Note Management
+For each saved note, support:
+Open.
+Edit.
+Share.
+Copy.
+Delete.
+Deletion requires confirmation.
+Optionally include a simple completion checkbox or tick icon:
+Allow marking a note completed.
+Apply subtle strike-through styling.
+Allow restoring it to incomplete.
+Do not add complicated task workflows, reminders, deadlines, priorities, categories, or tags.
+8. Local Storage and Database
+Use the simplest reliable storage solution compatible with the existing project.
+If Room is already used, reuse it.
+Otherwise, select a lightweight local persistence solution.
+Do not introduce a large new database system just for notes.
+Persist notes locally.
+Support offline operation.
+Preserve notes across application restarts and device restarts.
+Use safe database migrations if required.
+Never overwrite existing application data.
+Suggested note fields:
+id
+content
+createdAt
+updatedAt
+isCompleted (only if completion is implemented)
+Use unique IDs and reliable update operations.
+Do not insert demo notes, sample records, or fake data. All notes must originate from my input.
+9. Privacy and Financial Separation
+Keep the notepad independent of the financial system.
+Do not create customer records from note text.
+Do not create medicine-cost records from note text.
+Do not create payment records.
+Do not modify outstanding balances.
+Do not affect financial reports.
+Do not connect note deletion to customer deletion.
+Do not upload note content to external servers.
+Do not send notes to third-party AI services.
+Do not expose note contents in application logs.
+Sharing is permitted only after I explicitly tap Share and select a destination.
+Preserve existing authentication and security.
+10. Premium UI and Design
+Follow the existing J.H. Medicine Apple-inspired premium design.
+Requirements:
+Minimal interface.
+Rounded note cards.
+Clean typography.
+Comfortable writing space.
+Clearly visible Share option.
+Rounded editor surfaces.
+Light and dark themes.
+Smooth, lightweight animations.
+Proper keyboard resizing and handling.
+Responsive layout.
+Avoid excessive gradients, heavy blur, excessive shadows, unnecessary animations, cluttered controls, and unnecessary navigation.
+11. Performance and Accessibility
+Optimize for Android devices with 2GB–8GB RAM.
+Keep memory usage low.
+Use asynchronous storage operations.
+Avoid main-thread database operations.
+Use lifecycle-aware state management.
+Prevent memory leaks.
+Avoid unnecessary background services.
+Support Android font scaling.
+Support screen readers.
+Add accessible labels to icon-only buttons.
+Maintain appropriate touch targets.
+Prevent duplicate note creation.
+Handle rapid typing and navigation correctly.
+12. Testing and Bug Fixing
+Test all of the following:
+Open a new note.
+Type a short note.
+Type a long multiline note.
+Verify automatic saving while typing.
+Edit an existing note.
+Leave the editor without pressing any button.
+Reopen the note and verify the latest content.
+Navigate to another screen while typing.
+Press Android Back immediately after typing.
+Put the application in the background.
+Close and reopen the application.
+Force-stop the application after typing and verify the last successfully persisted content.
+Reopen an unfinished draft.
+Verify that no duplicate notes are created.
+Verify that older asynchronous writes never overwrite newer text.
+Delete all text from a new draft and verify empty-draft handling.
+Delete an existing note after confirmation.
+Share through Android's native Sharesheet.
+Verify WhatsApp appears when installed and compatible.
+Verify Gmail or another compatible email application can receive the note.
+Verify complete text and line breaks are preserved.
+Share immediately after editing and verify the latest text is shared.
+Copy the entire note.
+Test offline operation.
+Test light and dark themes.
+Test low-memory conditions.
+Confirm no customer, medicine-cost, payment, or financial data is changed.
+Fix all reproducible bugs before final delivery.
+13. Implementation Rules
+Before coding:
+Inspect the complete existing project.
+Identify its existing architecture and dependencies.
+Identify the current dashboard implementation.
+Identify the existing database and migration strategy.
+Reuse existing components and design patterns.
+Avoid unnecessary dependencies.
+Do not modify unrelated application functionality.
+During implementation:
+Write production-quality Kotlin code.
+Follow existing project conventions.
+Use appropriate ViewModel and repository patterns if already used.
+Use Kotlin coroutines and Flow where appropriate.
+Handle errors properly.
+Avoid placeholder implementations.
+Do not silently ignore failed writes.
+Ensure the latest persisted content is recoverable.
+After implementation:
+Build the project.
+Run relevant tests.
+Fix compilation errors.
+Fix runtime issues.
+Verify database migrations.
+Verify sharing on a real Android device or emulator where possible.
+14. Final Delivery
+Provide:
+Complete working Quick Notes feature.
+Updated dashboard card.
+Note editor.
+Automatic saving implementation.
+Draft recovery.
+Local persistence.
+Native Android Sharesheet integration.
+WhatsApp and email sharing through compatible installed apps.
+Copy-to-clipboard functionality.
+Delete confirmation.
+Optional completion checkbox.
+Database migration if necessary.
+Automated tests and actual test results.
+List of files created or modified.
+Do not leave placeholder buttons, incomplete functionality, fake test results, or unfinished code.
+FINAL REQUIREMENT
+Build a simple, lightweight, premium notepad inside J.H. Medicine.
+I should be able to:
+Open Quick Notes.
+Start writing immediately.
+Have my writing automatically saved.
+Leave the editor whenever I want without losing my note.
+Return later and find my complete note.
+Edit the note whenever I want.
+Share it directly through WhatsApp, Gmail, or another compatible application.
+Copy or explicitly delete it when needed.
+Using Recharts or D3 integration, create a visual dashboard component that displays a monthly breakdown of financial transactions using a bar chart for income vs expenses.
+There must be NO Save button and NO Cancel button in the note editor. Writing automatically saves. Leaving the editor never discards content. Deletion happens only after explicit confirmation. No complicated database, no unnecessary features, no fake data, and absolutely no interference with the existing customer or financial system.
